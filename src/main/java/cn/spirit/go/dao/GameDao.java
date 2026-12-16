@@ -23,6 +23,10 @@ public class GameDao {
         return client.findPage("game", query, Sorts.descending("startTime"), fields, page, 10);
     }
 
+    public Future<Long> count(Bson query) {
+        return client.count("game", query);
+    }
+
     public Future<String> insert(JsonObject obj) {
         return client.insertOne("game", obj);
     }

@@ -1,5 +1,6 @@
 package cn.spirit.go.web.socket;
 
+import cn.spirit.go.dao.UserStatisticsDao;
 import cn.spirit.go.service.GameManager;
 import cn.spirit.go.web.SessionStore;
 import cn.spirit.go.web.config.AppContext;
@@ -20,6 +21,8 @@ public class WebSocketHandler implements Handler<RoutingContext> {
 
     private final GameManager gameManager = AppContext.getBean(GameManager.class);
 
+    private final UserStatisticsDao userStatisticsDao = AppContext.getBean(UserStatisticsDao.class);
+
     public WebSocketHandler(Router router) {
         router.route("/api/ws").handler(this);
     }
@@ -27,11 +30,14 @@ public class WebSocketHandler implements Handler<RoutingContext> {
     public void handle(RoutingContext ctx) {
         ctx.request().toWebSocket().onSuccess(ws -> SessionStore.validate(ctx).onSuccess(session -> {
             if (clientManger.connect(session, ws)) {
+                long onlineTime = System.currentTimeMillis();
                 ws.closeHandler(e -> {
                     clientManger.cancel(session);
                     if (!clientManger.isOnLine(session.username)) {
                         gameManager.cancelAllWaitGame(session.username);
                     }
+                    // 更新最后上线时间
+                    userStatisticsDao.updateOnlineTime(session.uid, System.currentTimeMillis() - onlineTime);
                 });
             } else {
                 ws.close();

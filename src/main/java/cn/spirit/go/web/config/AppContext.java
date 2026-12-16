@@ -6,6 +6,7 @@ import cn.spirit.go.controller.GameController;
 import cn.spirit.go.controller.UserController;
 import cn.spirit.go.dao.GameDao;
 import cn.spirit.go.dao.UserDao;
+import cn.spirit.go.dao.UserStatisticsDao;
 import cn.spirit.go.service.db.MongoStream;
 import cn.spirit.go.service.sys.FileStorageSystem;
 import cn.spirit.go.service.GameManager;
@@ -66,6 +67,7 @@ public class AppContext {
         addBean(mongoStream);
         addBean(new UserDao(mongoStream));
         addBean(new GameDao(mongoStream));
+        addBean(new UserStatisticsDao(mongoStream));
 
         addBean(new FileStorageSystem(vertx.fileSystem(), config.server.storageFilePath));
         addBean(new MailSystem(vertx, config.mail));

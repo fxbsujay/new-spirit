@@ -2,11 +2,14 @@ package cn.spirit.go.controller;
 
 import cn.spirit.go.common.RedisConstant;
 import cn.spirit.go.common.RestContext;
+import cn.spirit.go.common.enums.GameWinner;
 import cn.spirit.go.common.enums.RestStatus;
 import cn.spirit.go.common.enums.UploadBucket;
 import cn.spirit.go.common.util.*;
 import cn.spirit.go.dao.GameDao;
 import cn.spirit.go.dao.UserDao;
+import cn.spirit.go.dao.UserStatisticsDao;
+import cn.spirit.go.model.UserStatistics;
 import cn.spirit.go.service.db.MongoStream;
 import cn.spirit.go.service.sys.FileStorageSystem;
 import cn.spirit.go.service.sys.MailSystem;
@@ -37,6 +40,8 @@ public class UserController {
     private final UserDao userDao = AppContext.getBean(UserDao.class);
 
     private final GameDao gameDao = AppContext.getBean(GameDao.class);
+
+    private final UserStatisticsDao userStatisticsDao = AppContext.getBean(UserStatisticsDao.class);
 
     private final FileStorageSystem fileSystem = AppContext.getBean(FileStorageSystem.class);
 
@@ -74,19 +79,41 @@ public class UserController {
             RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
             return;
         }
-        userDao.findOneByUsername(username, MongoStream.fields("nickname", "avatar", "status", "rating")).onSuccess(user -> {
+        userDao.findOneByUsername(username, MongoStream.fields(false, "nickname", "avatar", "status", "rating")).onSuccess(user -> {
             if (null == user) {
                 RestContext.fail(ctx, HttpResponseStatus.NOT_FOUND);
                 return;
             }
             user.put("username", username);
-            // TODO 场次
-            user.put("count", 20);
-            // 胜率
-            user.put("rate", 50.1);
-            // 游戏时长 20小时
-            user.put("time", 20);
-            RestContext.success(ctx, user);
+            String uid = user.getString(MongoStream.ID_KEY);
+            // 参与的对局
+            Bson gameQuery = Filters.or(Filters.eq("whiteUid", uid), Filters.eq("blackUid", uid));
+            // 胜场
+            Bson winQuery = Filters.or(
+                    Filters.and(Filters.eq("whiteUid", uid), Filters.eq("winner", GameWinner.WHITE.name())),
+                    Filters.and(Filters.eq("blackUid", uid), Filters.eq("winner", GameWinner.BLACK.name()))
+            );
+            gameDao.count(gameQuery).compose(count -> gameDao.count(winQuery).map(wins -> {
+                // 游戏场次
+                user.put("count", count);
+                // 胜场数量
+                user.put("wins", wins);
+                return wins;
+            })).onSuccess(wins -> {
+                // 游戏时长
+                user.put("time", 0);
+                user.remove(MongoStream.ID_KEY);
+                userStatisticsDao.findOneById(uid).onSuccess(userStatistics -> {
+                    user.put("time", userStatistics.onlineTime);
+                    RestContext.success(ctx, user);
+                }).onFailure(throwable -> {
+                    log.error(throwable.getMessage(), throwable);
+                    RestContext.success(ctx, user);
+                });
+            }).onFailure(e -> {
+                log.error(e.getMessage(), e.getCause());
+                RestContext.fail(ctx);
+            });
         }).onFailure(e -> {
             log.error(e.getMessage(), e.getCause());
             RestContext.fail(ctx);

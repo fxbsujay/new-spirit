@@ -5,7 +5,6 @@
 $gap: 1rem;
 $textColor: #545050;
 .main-container {
-  max-width: 1560px;
   margin: auto;
   display: grid;
   grid-template-columns: 1fr min(calc(100vh - 54px - 2rem), 100vw) 1fr;
@@ -14,10 +13,16 @@ $textColor: #545050;
   gap: $gap;
 
   .side {
+    width: 100%;
+    max-width: 500px;
     grid-area: chat;
     display: flex;
     flex-direction: column;
     min-height: 0;
+
+    &:first-child {
+      margin-left: auto;
+    }
   }
 
   .side-info {

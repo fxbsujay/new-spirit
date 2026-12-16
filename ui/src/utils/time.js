@@ -70,3 +70,16 @@ export const formatTimeAgo = timestamp => {
     const hours = totalHours % 24
     return days + '天' + (hours ? hours + '小时' : '') + '之前'
 }
+
+
+export const formatOnlineDuration = ms => {
+    const totalMinutes = Math.floor(Math.abs(ms) / 60000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    const parts = [];
+    if (hours > 0) parts.push(`${hours}h`);
+    if (minutes > 0) parts.push(`${minutes}ms`);
+
+    return parts.length ? parts.join('') : '0';
+}

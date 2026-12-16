@@ -113,7 +113,7 @@ const sendChatClickHandler = () => {
             <div class="text-grey-darken-4">
               {{ game.info.mode === 'CASUAL' ? '休闲赛' :  game.info.mode === 'RANK' ? '积分赛' : '人机对战' }} •
               {{ game.info.type === 'SHORT' ? `实时棋局 • ${ game.info.duration / 1000 / 60 }+${ game.info.stepDuration / 1000 }` : game.info.type === 'LONG' ? '通讯棋 • 1天' : '无限制' }}
-             </div>
+            </div>
             <div class="text-grey-darken-1 text-label-medium">
               {{ socket.isEnd() ? '对局已结束' : game.steps.length > 0 ? formatTimeAgo(game.steps[game.steps.length - 1].timestamp) + (socket.currentColor() === 'black' ? '黑棋落子' : '白棋落子') : '正在进行中' }}
             </div>

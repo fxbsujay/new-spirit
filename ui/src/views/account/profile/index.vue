@@ -1,7 +1,7 @@
 <script setup>
 import Icon from '@/components/icon/Icon.vue'
 import http from '@/utils/http.js'
-import { formatTimeDiff } from '@/utils/time.js'
+import { formatTimeDiff, formatOnlineDuration } from '@/utils/time.js'
 import dayjs from 'dayjs'
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -10,7 +10,7 @@ const user = reactive({
     avatar: '',
     count: 0,
     nickname: '',
-    rate: 0,
+    wins: 0,
     rating: 0,
     status: 'NORMAL',
     time: 0,
@@ -71,11 +71,11 @@ const gameResult = (item) => {
           <div class="text-body-small text-grey-darken-3 mt-1">比赛</div>
         </div>
         <div class="text-center">
-          <div class="text-body-medium font-weight-medium">{{ user.rate }}%</div>
-          <div class="text-body-small text-grey-darken-3 mt-1">胜率</div>
+          <div class="text-body-medium font-weight-medium">{{ user.wins }}</div>
+          <div class="text-body-small text-grey-darken-3 mt-1">胜场</div>
         </div>
         <div class="text-center">
-          <div class="text-body-medium font-weight-medium">{{ user.time }}</div>
+          <div class="text-body-medium font-weight-medium">{{ formatOnlineDuration(user.time) }}</div>
           <div class="text-body-small text-grey-darken-3 mt-1">游戏时长</div>
         </div>
       </div>
