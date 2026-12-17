@@ -109,7 +109,7 @@ const tab = ref(1)
                 <div class="btn-icon">
                   <Icon name="search" size="14px"/>
                 </div>
-                <input class="search-input" type="text" placeholder="搜索房间名称或房间号"/>
+                <input class="search-input" type="text" placeholder="搜索房棋手名称或房间编号"/>
               </div>
               <div class="btn-group">
                 <div class="btn-icon" @click="searchHandle">

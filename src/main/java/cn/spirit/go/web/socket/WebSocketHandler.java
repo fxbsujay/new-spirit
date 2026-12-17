@@ -33,8 +33,8 @@ public class WebSocketHandler implements Handler<RoutingContext> {
                 long onlineTime = System.currentTimeMillis();
                 ws.closeHandler(e -> {
                     clientManger.cancel(session);
-                    if (!clientManger.isOnLine(session.username)) {
-                        gameManager.cancelAllWaitGame(session.username);
+                    if (!clientManger.isOnLine(session.uid)) {
+                        gameManager.cancelAllWaitGame(session.uid);
                     }
                     // 更新最后上线时间
                     userStatisticsDao.updateOnlineTime(session.uid, System.currentTimeMillis() - onlineTime);

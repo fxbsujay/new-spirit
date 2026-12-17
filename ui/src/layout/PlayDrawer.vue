@@ -46,7 +46,7 @@ const formShow = ref(false)
 const formState = reactive({
     type: 'SHORT',
     rule: 'CHINESE',
-    boardSize: 21,
+    boardSize: 19,
     duration: 10,
     stepDuration: 10
 })
@@ -247,7 +247,6 @@ const cancelCreateHandle = () => {
                 style="width: 90px"
                 color="blue-darken-2"
                 class="text-white"
-                variant="flat"
                 @click="createHandle"
                 rounded="2"
                 text="立即创建"

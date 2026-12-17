@@ -146,7 +146,7 @@ public class GameManager {
     /**
      * 取消自己所有等待中的比赛,大厅创建的比赛以及排放比赛
      *
-     * @param uid  用户名
+     * @param uid  用户id
      */
     public void cancelAllWaitGame(String uid) {
        lock(uid, () -> {

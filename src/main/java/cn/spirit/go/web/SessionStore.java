@@ -70,6 +70,7 @@ public class SessionStore {
             session.visitor = true;
             String newSid = setSessionCookie(ctx);
             session.sId = newSid;
+            session.uid = newSid;
             session.username = newSid;
             return Future.succeededFuture(session);
         }
@@ -77,6 +78,7 @@ public class SessionStore {
             if (null == u) {
                 UserSession session = new UserSession();
                 session.visitor = true;
+                session.uid = sid;
                 session.sId = sid;
                 session.username = sid;
                 return Future.succeededFuture(session);
