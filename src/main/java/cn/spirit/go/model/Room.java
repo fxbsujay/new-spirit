@@ -131,9 +131,6 @@ public class Room {
         }
         char opp = color == BLACK ? WHITE : BLACK;
         board[x][y] = color;
-        if (steps.size() < 4) {
-            return true;
-        }
 
         int captured = removeDeadGroups(board, opp);
         if (captured > 0) {
@@ -167,7 +164,7 @@ public class Room {
                     List<int[]> group = getGroup(board, i, j, visited);
                     if (!groupHasLiberty(board, group)) {
                         for (int[] p : group) board[p[0]][p[1]] = EMPTY;
-                        captured++;
+                        captured += group.size();
                     }
                 }
             }

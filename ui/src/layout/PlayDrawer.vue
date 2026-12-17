@@ -16,8 +16,8 @@ const BoardSizeConstant = [
 ]
 
 const RuleConstant = [
-    { label: '中国规则', value: 1 },
-    { label: '韩国', value: 2 }
+    { label: '中国规则', value: 'CHINESE' },
+    { label: '日韩规则', value: 'JAPANESE' }
 ]
 
 const shortDurations = []
@@ -45,7 +45,7 @@ const loading = ref(false)
 const formShow = ref(false)
 const formState = reactive({
     type: 'SHORT',
-    rule: 1,
+    rule: 'CHINESE',
     boardSize: 21,
     duration: 10,
     stepDuration: 10
@@ -119,7 +119,7 @@ const cancelCreateHandle = () => {
     }
     Object.assign(formState, {
         type: 'SHORT',
-        rule: 1,
+        rule: 'CHINESE',
         boardSize: 21,
         duration: 10,
         stepDuration: 0

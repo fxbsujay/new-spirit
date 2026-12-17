@@ -49,6 +49,12 @@ const socket = new GameSocket(router.params.code, pck => {
 const { game, board, loading, success } = socket
 const isWhite = computed(() => userStore.user.username === game.white.username)
 
+
+
+
+
+
+
 /**
  * 落子
  */

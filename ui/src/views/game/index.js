@@ -188,7 +188,7 @@ export class GameSocket {
             console.warn('非法落子:', x, y)
             return
         }
-        if (this.isOpen() && !this.game.steps.find(step => step.x === x && step.y === y)) {
+        if (this.isOpen()) {
             this.socket.send(JSON.stringify({
                 type: 'ROOM_STEP',
                 data: {

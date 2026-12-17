@@ -390,6 +390,7 @@ public class GameRoomService {
             game.put("endTime", System.currentTimeMillis() / 1000);
             game.put("whiteUid", room.whiteUid);
             game.put("blackUid", room.blackUid);
+            game.put("rule", room.info.rule.name());
             game.put("winner", winner);
             game.put("reason", reason);
             JsonArray board = new JsonArray();
