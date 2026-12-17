@@ -96,15 +96,22 @@ public class GameRoomService {
                             return;
                         }
                         move(session.uid, code, x, y)
-                                .onSuccess(room -> {
+                                .onSuccess(result -> {
+                                    Room room = result.room;
                                     JsonObject data = JsonObject.of(
                                             "whiteRemainder", room.whiteRemainder,
                                             "blackRemainder", room.blackRemainder,
-                                            "step", room.steps.get(room.steps.size() - 1)
+                                            "step", room.steps.get(room.steps.size() - 1),
+                                            "score", result.score.toJson()
                                     );
                                     send(code, SocketPackage.build(PackageType.ROOM_STEP, data));
                                     log.info("[{}] - Add a step to the game {}, uid={}, x = {}, y = {}", getRequestCamp(room, session), code, session.uid, x, y);
                                     room.outPrintBoard();
+                                    if (result.gameOver) {
+                                        // 根据规则实时数棋，胜负已分则直接结束对局
+                                        end(code, result.score.winner, GameReason.BEAT, result.score.toJson());
+                                        return;
+                                    }
                                     if (room.initiatingPeace && !session.username.equals(room.peacePerson[room.peacePerson.length -1])) {
                                         // 如果发起了求和并且发起人不是自己，自己落子则表示拒绝求和
                                         replyPeaceRequest(code, session.username, false);
@@ -254,7 +261,7 @@ public class GameRoomService {
      * @param x    纵坐标
      * @param y    纵坐标
      */
-    private Future<Room> move(String uid, String code, Integer x, Integer y) {
+    private Future<MoveResult> move(String uid, String code, Integer x, Integer y) {
         GameStep step = new GameStep(x, y);
         return lock(code, () -> {
             Room room = get(code);
@@ -321,8 +328,21 @@ public class GameRoomService {
                 }
             }
             room.steps.add(step);
-            return Future.succeededFuture(room);
+
+            // 每次落子后按当前规则实时计算比分与胜负
+            GoScoring.Result score = GoScoring.evaluate(room);
+            MoveResult result = new MoveResult();
+            result.room = room;
+            result.score = score;
+            result.gameOver = room.steps.size() >= 2 && score.settled;
+            return Future.succeededFuture(result);
         });
+    }
+
+    private static class MoveResult {
+        Room room;
+        GoScoring.Result score;
+        boolean gameOver;
     }
 
     /**
@@ -333,6 +353,18 @@ public class GameRoomService {
      * @param reason 胜利原因
      */
     private void end(String code, GameWinner winner, GameReason reason) {
+        end(code, winner, reason, null);
+    }
+
+    /**
+     * 游戏结束
+     *
+     * @param code   编号
+     * @param winner 胜利方
+     * @param reason 胜利原因
+     * @param score  数棋结果（根据规则判胜负时非空）
+     */
+    private void end(String code, GameWinner winner, GameReason reason, JsonObject score) {
         lock(code, () -> {
             Room room = rooms.remove(code);
             if (null == room) {
@@ -367,9 +399,13 @@ public class GameRoomService {
             }
             return Future.succeededFuture(room);
         }).onSuccess(room -> {
-            log.info("Game over, code = {}, winner = {}, reason = {}", code, winner, reason);
+            // 无论因何原因结束（认输、超时、求和、取消、数棋），都记录结束时的得分
+            JsonObject finalScore = score != null ? score : GoScoring.evaluate(room).toJson();
+            log.info("Game over, code = {}, winner = {}, reason = {}, score = {}", code, winner, reason, finalScore);
 
-            SocketPackage pck = SocketPackage.build(PackageType.GAME_END, JsonObject.of("winner", winner, "reason", reason));
+            JsonObject endData = JsonObject.of("winner", winner, "reason", reason, "score", finalScore);
+            SocketPackage pck = SocketPackage.build(PackageType.GAME_END, endData);
+
             for (RoomSocket socket : room.sockets) {
                 send(socket, pck);
                 socket.getConnection().close();
@@ -393,6 +429,7 @@ public class GameRoomService {
             game.put("rule", room.info.rule.name());
             game.put("winner", winner);
             game.put("reason", reason);
+            game.put("score", finalScore);
             JsonArray board = new JsonArray();
             for (int i = 0; i < room.board.length; i++) {
                 for (int j = 0; j < room.board.length; j++) {

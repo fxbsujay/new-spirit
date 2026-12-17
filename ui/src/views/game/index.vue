@@ -49,6 +49,14 @@ const socket = new GameSocket(router.params.code, pck => {
 const { game, board, loading, success } = socket
 const isWhite = computed(() => userStore.user.username === game.white.username)
 
+const scoreText = computed(() => {
+    const score = game.info.score
+    if (!score) {
+        return ''
+    }
+    return `黑 ${score.black}${score.unit} · 白 ${score.white}${score.unit}（贴 ${score.komi}${score.unit}）`
+})
+
 
 
 
@@ -236,8 +244,11 @@ const sendChatClickHandler = () => {
           </div>
         </div>
         <template v-if="socket.isEnd()">
-          <div class="text-center mb-4 text-grey-darken-3">
+          <div class="text-center text-grey-darken-3" :class="scoreText ? 'mb-1' : 'mb-4'">
             {{ getGameEnding(game.info.winner, game.info.reason) }}
+          </div>
+          <div v-if="scoreText" class="text-center mb-4 text-body-medium text-grey-darken-2">
+            {{ scoreText }}
           </div>
         </template>
         <template v-else>
