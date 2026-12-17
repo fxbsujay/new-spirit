@@ -1,5 +1,6 @@
 package cn.spirit.go.model;
 
+import cn.spirit.go.common.enums.GameRule;
 import cn.spirit.go.common.enums.GameType;
 
 /**
@@ -15,7 +16,7 @@ public class CasualGameInfo {
     /**
      * 规则
      */
-    public Integer rule;
+    public GameRule rule;
 
     /**
      * 棋盘大小

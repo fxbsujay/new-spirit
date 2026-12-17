@@ -2,6 +2,7 @@ package cn.spirit.go.service;
 
 import cn.spirit.go.common.LockConstant;
 import cn.spirit.go.common.enums.GameMode;
+import cn.spirit.go.common.enums.GameRule;
 import cn.spirit.go.common.enums.GameType;
 import cn.spirit.go.common.util.DateUtils;
 import cn.spirit.go.model.CasualGameInfo;
@@ -169,6 +170,7 @@ public class GameManager {
                 info.mode = GameMode.RANK;
                 info.type = GameType.SHORT;
                 info.boardSize = 19;
+                info.rule = GameRule.CHINESE;
                 // 60分钟 60秒
                 info.duration = 60 * 60 * 1000;
                 info.stepDuration = 60 * 1000;

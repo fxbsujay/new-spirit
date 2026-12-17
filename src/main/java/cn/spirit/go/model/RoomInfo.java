@@ -1,6 +1,7 @@
 package cn.spirit.go.model;
 
 import cn.spirit.go.common.enums.GameMode;
+import cn.spirit.go.common.enums.GameRule;
 import cn.spirit.go.common.enums.GameType;
 
 public class RoomInfo {
@@ -14,6 +15,11 @@ public class RoomInfo {
      * 棋盘大小
      */
     public Integer boardSize;
+
+    /**
+     * 游戏规则
+     */
+    public GameRule rule;
 
     /**
      * 类型 SHORT 实时的短时长 LONG 通讯长时长 NONE 无限制

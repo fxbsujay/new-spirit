@@ -171,7 +171,7 @@ public class GameController {
      */
     public void createGame(RoutingContext ctx) {
         CasualGameInfo dto = ctx.body().asPojo(CasualGameInfo.class);
-        if (null == dto.type || null == dto.boardSize) {
+        if (null == dto.type || null == dto.boardSize || null == dto.rule) {
             RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
             return;
         }
@@ -260,6 +260,7 @@ public class GameController {
             // 对局的基本信息存在数据库中
             RoomInfo info = new RoomInfo();
             info.code = code;
+            info.rule = game.rule;
             info.boardSize = game.boardSize;
             info.mode = GameMode.CASUAL;
             info.type = game.type;
