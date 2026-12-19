@@ -422,8 +422,8 @@ public class GameRoomService {
             game.put("mode", room.info.mode);
             game.put("duration", room.info.duration);
             game.put("stepDuration", room.info.stepDuration);
-            game.put("startTime", room.info.startTime / 1000);
-            game.put("endTime", System.currentTimeMillis() / 1000);
+            game.put("startTime", (int) (room.info.startTime / 1000));
+            game.put("endTime", (int) (System.currentTimeMillis() / 1000));
             game.put("whiteUid", room.whiteUid);
             game.put("blackUid", room.blackUid);
             game.put("rule", room.info.rule.name());

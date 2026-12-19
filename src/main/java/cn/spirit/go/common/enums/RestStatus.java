@@ -39,4 +39,11 @@ public interface RestStatus {
     // 对局已开始
     int GAME_STARTED = 20003;
 
+    // ===================== 战队/公会相关 =====================
+
+    // 公会不存在或已解散
+    int TEAM_JOIN_EXIST_FAILED = 30001;
+
+    // 您已经加入到公会中了
+    int TEAM_JOIN_IN_FAILED = 30002;
 }

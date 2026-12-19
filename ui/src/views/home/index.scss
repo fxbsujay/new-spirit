@@ -29,23 +29,325 @@ $toggle-height: 2rem;
   padding-top: calc($toggle-height + 1.5rem);
 }
 
+// 侧边栏通用卡片
+.panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 1.1rem;
+  box-shadow: 0 1px 3px rgba(28, 39, 60, 0.05);
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #222B45;
+    }
+  }
+}
+
+// 等级色系
+$tier-gold: #F0B01A;
+$tier-blue: #3E7DD6;
+$tier-grey: #8a8f99;
+
+// 无卡片式指标：值 + 标签，用分隔线排版替代卡片底
+.metric {
+  .metric-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #222B45;
+
+    &.text-gold { color: $tier-gold; }
+    &.text-blue { color: $tier-blue; }
+    &.text-grey { color: $tier-grey; }
+  }
+
+  .metric-label {
+    margin-top: 2px;
+    font-size: 12px;
+    color: $c-grey;
+  }
+}
+
+// 右侧用户信息卡
+.user-panel {
+  .user-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #f0f1f5;
+    }
+
+    .user-meta {
+      flex: 1;
+      min-width: 0;
+
+      .user-nickname {
+        font-size: 16px;
+        font-weight: 600;
+        color: #222B45;
+      }
+
+      .user-username {
+        font-size: 12px;
+        color: $c-grey;
+        margin-top: 2px;
+      }
+    }
+
+    .level-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+
+      &.tier-gold { color: #a9740a; background-color: rgba(240, 176, 26, 0.15); }
+      &.tier-blue { color: #2a5bb8; background-color: rgba(62, 125, 214, 0.12); }
+      &.tier-grey { color: #6b7280; background-color: rgba(107, 114, 128, 0.12); }
+    }
+  }
+
+  .user-stats {
+    display: flex;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #F2F3F5;
+
+    .metric {
+      flex: 1;
+      min-width: 0;
+
+      + .metric {
+        margin-left: 1rem;
+        padding-left: 1rem;
+        border-left: 1px solid #F2F3F5;
+      }
+    }
+  }
+}
+
+// 每日一题卡片
+.daily-panel {
+  margin-top: 1.2rem;
+
+  .daily-tag {
+    font-size: 12px;
+    color: #0e9f4d;
+    background-color: rgba(17, 169, 83, 0.1);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .daily-board {
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 6px;
+    background: linear-gradient(135deg, #e9c984, #dbb163);
+    border: 1px solid rgba(120, 85, 30, 0.18);
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px #f4e6c8;
+
+    :deep(svg) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+    }
+  }
+
+  .daily-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+
+    .daily-turn {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      padding: 3px 9px;
+      background-color: #1d1d1d;
+      border-radius: 4px;
+    }
+
+    .daily-desc {
+      flex: 1;
+      font-size: 12px;
+      color: $c-grey;
+    }
+
+    .daily-action {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: $c-primary;
+      cursor: pointer;
+
+      &:hover { text-decoration: underline; }
+    }
+  }
+}
+
+// 左侧战队卡片
+.team-panel {
+  .team-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, #f6f8fc, #eef2fa);
+    border-radius: 8px;
+
+    .team-emblem {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      background: linear-gradient(135deg, #3E7DD6, #2a5bb8);
+      border-radius: 10px;
+      border: 2px solid #F0B01A;
+      box-shadow: 0 0 0 3px rgba(240, 176, 26, 0.18), 0 2px 8px rgba(240, 176, 26, 0.35);
+    }
+
+    .team-meta {
+      flex: 1;
+      min-width: 0;
+
+      .team-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: #222B45;
+      }
+
+      .team-slogan {
+        font-size: 12px;
+        color: $c-grey;
+        margin-top: 2px;
+      }
+    }
+
+    .team-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .team-members {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 12px;
+      font-weight: 600;
+      color: #222B45;
+    }
+
+    .team-level {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid;
+      background: rgba(255, 255, 255, 0.7);
+    }
+  }
+
+  .team-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem 1rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid #F2F3F5;
+
+    .metric {
+      text-align: left;
+    }
+  }
+
+  .member-list {
+    margin-top: 1rem;
+
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #F2F3F5;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .member-avatar {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        border-radius: 50%;
+      }
+
+      .member-info {
+        flex: 1;
+        min-width: 0;
+
+        .member-name {
+          font-size: 13px;
+          font-weight: 500;
+          color: #222B45;
+        }
+
+        .member-rating {
+          font-size: 11px;
+          color: $c-grey;
+        }
+      }
+
+      .member-role {
+        flex-shrink: 0;
+        font-size: 11px;
+        color: #3E7DD6;
+        padding: 2px 7px;
+        background-color: rgba(62, 125, 214, 0.1);
+        border-radius: 4px;
+
+        &.is-leader {
+          color: #a9740a;
+          background-color: rgba(240, 176, 26, 0.15);
+        }
+      }
+    }
+  }
+}
+
 .lobby-table {
   min-height: 520px;
   border-radius: $borderRadius;
   background-color: white;
-}
-
-.lobby-play {
-  .banner {
-    width: 100%;
-    height: 100%;
-    background-color: #ffffff;
-
-    img {
-      width: 100%;
-      height: 100%;
-    }
-  }
 }
 
 .table {

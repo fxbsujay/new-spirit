@@ -3,8 +3,10 @@ package cn.spirit.go.web.config;
 import cn.spirit.go.common.RestContext;
 import cn.spirit.go.controller.AuthController;
 import cn.spirit.go.controller.GameController;
+import cn.spirit.go.controller.TeamController;
 import cn.spirit.go.controller.UserController;
 import cn.spirit.go.dao.GameDao;
+import cn.spirit.go.dao.TeamDao;
 import cn.spirit.go.dao.UserDao;
 import cn.spirit.go.dao.UserStatisticsDao;
 import cn.spirit.go.service.db.MongoStream;
@@ -68,6 +70,7 @@ public class AppContext {
         addBean(new UserDao(mongoStream));
         addBean(new GameDao(mongoStream));
         addBean(new UserStatisticsDao(mongoStream));
+        addBean(new TeamDao(mongoStream));
 
         addBean(new FileStorageSystem(vertx.fileSystem(), config.server.storageFilePath));
         addBean(new MailSystem(vertx, config.mail));
@@ -89,6 +92,7 @@ public class AppContext {
         new AuthController(router);
         new GameController(router, sessionHandle);
         new UserController(router, sessionHandle);
+        new TeamController(router, sessionHandle);
 
         return router;
     }

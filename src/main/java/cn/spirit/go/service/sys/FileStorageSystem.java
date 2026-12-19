@@ -1,11 +1,18 @@
 package cn.spirit.go.service.sys;
 
+import cn.spirit.go.common.RestContext;
 import cn.spirit.go.common.enums.UploadBucket;
+import io.netty.handler.codec.http.HttpResponseStatus;
 import io.vertx.core.Future;
 import io.vertx.core.file.FileSystem;
 import io.vertx.ext.web.FileUpload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 
 public class FileStorageSystem {
 
@@ -42,4 +49,27 @@ public class FileStorageSystem {
                 .onFailure(res -> log.error("Delete file failed, filename = {} ", file));
     }
 
+
+    public static boolean verifyAvatar(FileUpload file) {
+        if (file.size() > 1024 * 200) {
+            // 大于200KB
+            return false;
+        }
+        String contentType = file.contentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            // 不是图片类型的文件
+            return false;
+        }
+        BufferedImage image;
+        try {
+            image = ImageIO.read(new File(file.uploadedFileName()));
+        } catch (IOException e) {
+            return false;
+        }
+        if (image == null) {
+            return false;
+        }
+        // 不是正方形图片
+        return image.getWidth() == image.getHeight();
+    }
 }

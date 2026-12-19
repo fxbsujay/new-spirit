@@ -13,7 +13,8 @@ export const useUserStore = defineStore('user', () => {
         email: null,
         visitor: true,
         nickname: null,
-        username: null
+        username: null,
+        rating: 0
     })
 
     const waitGame = reactive({

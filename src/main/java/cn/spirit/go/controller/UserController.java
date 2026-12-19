@@ -48,8 +48,10 @@ public class UserController {
     private final MailSystem mailSystem = AppContext.getBean(MailSystem.class);
 
     public UserController(Router router, SessionStore sessionHandle) {
+
+        router.post("/api/user/profile/:username").handler(this::profile);
+
         router.post("/api/user/info").handler(sessionHandle::handle).handler(this::info);
-        router.post("/api/user/profile/:username").handler(sessionHandle::handle).handler(this::profile);
         router.post("/api/user/history").handler(sessionHandle::handle).handler(this::history);
 
         router.post("/api/account/edit").handler(sessionHandle::handle).handler(this::updateInfo);
@@ -193,39 +195,15 @@ public class UserController {
      * 修改个人信息 昵称、头像、
      */
     public void updateInfo(RoutingContext ctx) {
-        String nickname = ctx.request().getParam("nickname");
-        if (StringUtils.isBlank(nickname) || nickname.contains(" ")) {
-            // 不能有空格
+        String nickname = StringUtils.dispelBlankAll(ctx.request().getParam("nickname"));
+        if (StringUtils.isBlank(nickname) || nickname.length() > 16) {
             RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
             return;
         }
 
         if (!ctx.fileUploads().isEmpty()) {
             FileUpload file = ctx.fileUploads().iterator().next();
-            String contentType = file.contentType();
-            if (contentType == null || !contentType.startsWith("image/")) {
-                // 不是图片类型
-                RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
-                return;
-            }
-            if (file.size() > 1024 * 200) {
-                // 大于200KB
-                RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
-                return;
-            }
-            BufferedImage image;
-            try {
-                image = ImageIO.read(new File(file.uploadedFileName()));
-            } catch (IOException e) {
-                RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
-                return;
-            }
-            if (image == null) {
-                RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
-                return;
-            }
-            if (image.getWidth() != image.getHeight()) {
-                // 不是正方形图片
+            if (!FileStorageSystem.verifyAvatar(file)) {
                 RestContext.fail(ctx, HttpResponseStatus.BAD_REQUEST);
                 return;
             }
